@@ -1,0 +1,41 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import MainLayout from './layouts/MainLayout';
+import Landing from './pages/Landing';
+import Marketplace from './pages/Marketplace';
+import AgentLibrary from './pages/AgentLibrary';
+import Community from './pages/Community';
+import About from './pages/About';
+import './App.css';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<Landing />} />
+          <Route path="marketplace" element={<Marketplace />} />
+          <Route path="library" element={<AgentLibrary />} />
+          <Route path="community" element={<Community />} />
+          <Route path="about" element={<About />} />
+          <Route path="hire" element={<About />} />
+        </Route>
+      </Routes>
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="dark"
+      />
+    </BrowserRouter>
+  );
+}
+
+export default App;
