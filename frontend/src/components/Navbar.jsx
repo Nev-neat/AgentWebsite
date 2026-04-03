@@ -62,13 +62,13 @@ const Navbar = () => {
             <div className="auth-actions">
               <Link
                 to="/login"
-                className={`nav-link ${location.pathname === '/login' ? 'active' : ''}`}
+                className={`nav-link auth-chip login-chip ${location.pathname === '/login' ? 'active' : ''}`}
               >
                 Login
               </Link>
               <Link
                 to="/signup"
-                className={`nav-link signup-chip ${location.pathname === '/signup' ? 'active' : ''}`}
+                className={`nav-link auth-chip signup-chip ${location.pathname === '/signup' ? 'active' : ''}`}
               >
                 Sign Up
               </Link>

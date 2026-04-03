@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './AgentDetailModal.css';
 
-const AgentDetailModal = ({ agent, onClose, onBuy }) => {
+const AgentDetailModal = ({ agent, onClose, onBuy, canBuy = false, isAuthenticated = false }) => {
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [transactionId, setTransactionId] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
@@ -79,7 +79,15 @@ const AgentDetailModal = ({ agent, onClose, onBuy }) => {
                 <span className="price-value">{price} SOL</span>
               </div>
 
-              {!showPaymentForm ? (
+              {!canBuy ? (
+                <div className="sold-notice">
+                  <p>
+                    {isAuthenticated
+                      ? 'Only buyer accounts can purchase agents. Please use a buyer account to continue.'
+                      : 'Please log in with a buyer account to purchase this agent.'}
+                  </p>
+                </div>
+              ) : !showPaymentForm ? (
                 <div className="qr-section">
                   <p className="instructions">Scan the QR code below to pay with SOL cryptocurrency:</p>
                   <img src={qrCodeUrl} alt="Payment QR Code" className="qr-code" />

@@ -1,0 +1,68 @@
+{
+  "ideas": [
+    {
+      "id": 1,
+      "title": "Instagram Automation Agent",
+      "description": "Auto-engage with posts using specific hashtags, send DMs to new followers, and schedule content. Would save hours of manual work!",
+      "author": "@socialmarketer",
+      "votes": 247,
+      "category": "Social Media",
+      "createdAt": "2024-11-10",
+      "formUrl": "https://forms.google.com/example1"
+    },
+    {
+      "id": 2,
+      "title": "Resume Builder AI",
+      "description": "Automatically generate ATS-friendly resumes from LinkedIn profiles with keyword optimization and multiple templates.",
+      "author": "@careerboost",
+      "votes": 189,
+      "category": "Job Search",
+      "createdAt": "2024-11-09",
+      "formUrl": ""
+    },
+    {
+      "id": 3,
+      "title": "Expense Tracker Bot",
+      "description": "Parse bank statements, categorize expenses, generate monthly reports, and send budget alerts. Integrate with Google Sheets.",
+      "author": "@financegeek",
+      "votes": 156,
+      "category": "Finance",
+      "createdAt": "2024-11-11",
+      "formUrl": "https://forms.google.com/example3"
+    },
+    {
+      "id": 4,
+      "title": "YouTube Script Generator",
+      "description": "AI-powered script generation based on trending topics, with SEO optimization and thumbnail suggestions.",
+      "author": "@contentcreator",
+      "votes": 134,
+      "category": "Content Creation",
+      "createdAt": "2024-11-08",
+      "formUrl": ""
+    },
+    {
+      "id": 5,
+      "title": "Meeting Scheduler Agent",
+      "description": "Auto-schedule meetings by analyzing calendar availability, sending invites, and handling rescheduling requests.",
+      "author": "@prodlife",
+      "votes": 112,
+      "category": "Productivity",
+      "createdAt": "2024-11-12",
+      "formUrl": "https://forms.google.com/example5"
+    },
+    {
+      "id": 6,
+      "title": "Code Review Assistant",
+      "description": "Automatically review pull requests, suggest improvements, check for security issues, and ensure coding standards.",
+      "author": "@devops_ninja",
+      "votes": 98,
+      "category": "Development",
+      "createdAt": "2024-11-07",
+      "formUrl": ""
+    }
+  ],
+  "meta": {
+    "userDailyVotes": {},
+    "userIdeaVotes": {}
+  }
+}

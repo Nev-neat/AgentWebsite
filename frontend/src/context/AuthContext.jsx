@@ -58,14 +58,14 @@ export const AuthProvider = ({ children }) => {
     restoreSession();
   }, [token]);
 
-  const signup = async ({ name, email, password }) => {
+  const signup = async ({ name, email, password, role }) => {
     try {
       const response = await fetch(`${API_BASE}/auth/signup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, role }),
       });
 
       const data = await response.json();
@@ -127,6 +127,7 @@ export const AuthProvider = ({ children }) => {
 
   const value = useMemo(
     () => ({
+      token,
       currentUser,
       isAuthenticated: !!currentUser,
       isAuthLoading,
@@ -134,7 +135,7 @@ export const AuthProvider = ({ children }) => {
       login,
       logout,
     }),
-    [currentUser, isAuthLoading]
+    [token, currentUser, isAuthLoading]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

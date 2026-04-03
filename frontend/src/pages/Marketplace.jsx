@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 import AgentCard from '../components/AgentCard';
 import AgentDetailModal from '../components/AgentDetailModal';
 import AddAgentForm from '../components/AddAgentForm';
 import AnimatedGradientText from '../components/magicui/AnimatedGradientText';
+import { useAuth } from '../context/AuthContext';
 import './Marketplace.css';
 
 // Realistic AI agent data
@@ -147,6 +149,8 @@ const initialAgents = [
 ];
 
 const Marketplace = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated, currentUser } = useAuth();
   const [agents, setAgents] = useState(initialAgents);
   const [selectedAgent, setSelectedAgent] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -156,6 +160,9 @@ const Marketplace = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured'); // featured, price-low, price-high, rating, popular
   const [adminMode, setAdminMode] = useState(false);
+  const userRole = currentUser?.role || 'buyer';
+  const canListAgents = isAuthenticated && (userRole === 'seller' || userRole === 'admin');
+  const canBuyAgents = isAuthenticated && (userRole === 'buyer' || userRole === 'admin');
 
   // Expose admin toggle to console
   useEffect(() => {
@@ -192,6 +199,11 @@ const Marketplace = () => {
   };
 
   const handleBuy = (agentId, paymentInfo) => {
+    if (!canBuyAgents) {
+      toast.info('Only buyers can purchase agents. Please log in with a buyer account.');
+      return;
+    }
+
     setAgents(prevAgents =>
       prevAgents.map(agent =>
         agent.id === agentId
@@ -201,6 +213,21 @@ const Marketplace = () => {
     );
     console.log('Purchase completed:', { agentId, paymentInfo });
     toast.success('Thank you for your purchase! The seller will be notified.');
+  };
+
+  const handleOpenAddForm = () => {
+    if (!isAuthenticated) {
+      toast.info('Please log in to list an agent.');
+      navigate('/login', { state: { from: '/marketplace' } });
+      return;
+    }
+
+    if (!canListAgents) {
+      toast.warning('Your account is a buyer account. Switch to a seller account to list agents.');
+      return;
+    }
+
+    setShowAddForm(true);
   };
 
   const handleAddAgent = (agentData, isEdit = false) => {
@@ -371,9 +398,11 @@ const Marketplace = () => {
             </select>
           </div>
 
-          <button className="add-listing-btn" onClick={() => setShowAddForm(true)}>
-            <span className="btn-icon">+</span> List Your Agent
-          </button>
+          {isAuthenticated && (
+            <button className="add-listing-btn" onClick={handleOpenAddForm}>
+              <span className="btn-icon">+</span> List Your Agent
+            </button>
+          )}
         </div>
       </div>
 
@@ -406,6 +435,8 @@ const Marketplace = () => {
           agent={selectedAgent}
           onClose={handleCloseModal}
           onBuy={handleBuy}
+          canBuy={canBuyAgents}
+          isAuthenticated={isAuthenticated}
         />
       )}
 

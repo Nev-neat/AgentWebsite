@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 import AnimatedGradientText from '../components/magicui/AnimatedGradientText';
+import { useAuth } from '../context/AuthContext';
 import './AgentLibrary.css';
 
 const initialWorkflows = [
@@ -135,6 +137,8 @@ const initialWorkflows = [
 ];
 
 const AgentLibrary = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [workflows, setWorkflows] = useState(initialWorkflows);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
@@ -175,6 +179,16 @@ const AgentLibrary = () => {
   }, [adminMode]);
 
   const categories = ['all', 'Job Search', 'Marketing', 'Social Media', 'Customer Service', 'Analytics', 'Finance', 'Productivity'];
+
+  const handleOpenAddWorkflow = () => {
+    if (!isAuthenticated) {
+      toast.info('Please log in to list a workflow.');
+      navigate('/login', { state: { from: '/library' } });
+      return;
+    }
+
+    setShowAddForm(true);
+  };
 
   const handleDownload = (workflow) => {
     setWorkflows(prevWorkflows =>
@@ -326,9 +340,11 @@ const AgentLibrary = () => {
           </div>
         </div>
 
-        <button className="add-listing-btn" onClick={() => setShowAddForm(true)}>
-          <span className="btn-icon">+</span> List Your Workflow
-        </button>
+        {isAuthenticated && (
+          <button className="add-listing-btn" onClick={handleOpenAddWorkflow}>
+            <span className="btn-icon">+</span> List Your Workflow
+          </button>
+        )}
       </div>
 
       {/* Results Count */}

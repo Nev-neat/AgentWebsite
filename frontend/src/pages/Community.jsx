@@ -1,200 +1,209 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import AnimatedGradientText from '../components/magicui/AnimatedGradientText';
+import { useAuth } from '../context/AuthContext';
 import './Community.css';
 
-const initialIdeas = [
-  {
-    id: 1,
-    title: "Instagram Automation Agent",
-    description: "Auto-engage with posts using specific hashtags, send DMs to new followers, and schedule content. Would save hours of manual work!",
-    author: "@socialmarketer",
-    votes: 247,
-    category: "Social Media",
-    createdAt: "2024-11-10",
-    formUrl: "https://forms.google.com/example1"
-  },
-  {
-    id: 2,
-    title: "Resume Builder AI",
-    description: "Automatically generate ATS-friendly resumes from LinkedIn profiles with keyword optimization and multiple templates.",
-    author: "@careerboost",
-    votes: 189,
-    category: "Job Search",
-    createdAt: "2024-11-09",
-    formUrl: ""
-  },
-  {
-    id: 3,
-    title: "Expense Tracker Bot",
-    description: "Parse bank statements, categorize expenses, generate monthly reports, and send budget alerts. Integrate with Google Sheets.",
-    author: "@financegeek",
-    votes: 156,
-    category: "Finance",
-    createdAt: "2024-11-11",
-    formUrl: "https://forms.google.com/example3"
-  },
-  {
-    id: 4,
-    title: "YouTube Script Generator",
-    description: "AI-powered script generation based on trending topics, with SEO optimization and thumbnail suggestions.",
-    author: "@contentcreator",
-    votes: 134,
-    category: "Content Creation",
-    createdAt: "2024-11-08",
-    formUrl: ""
-  },
-  {
-    id: 5,
-    title: "Meeting Scheduler Agent",
-    description: "Auto-schedule meetings by analyzing calendar availability, sending invites, and handling rescheduling requests.",
-    author: "@prodlife",
-    votes: 112,
-    category: "Productivity",
-    createdAt: "2024-11-12",
-    formUrl: "https://forms.google.com/example5"
-  },
-  {
-    id: 6,
-    title: "Code Review Assistant",
-    description: "Automatically review pull requests, suggest improvements, check for security issues, and ensure coding standards.",
-    author: "@devops_ninja",
-    votes: 98,
-    category: "Development",
-    createdAt: "2024-11-07",
-    formUrl: ""
-  }
-];
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const Community = () => {
-  const [ideas, setIdeas] = useState(initialIdeas);
+  const navigate = useNavigate();
+  const { isAuthenticated, token } = useAuth();
+
+  const [ideas, setIdeas] = useState([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [sortBy, setSortBy] = useState('votes');
   const [filterCategory, setFilterCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [votedIdeas, setVotedIdeas] = useState(() => {
-    const saved = localStorage.getItem('votedIdeas');
-    return saved ? JSON.parse(saved) : [];
-  });
-
-  const [dailyVotes, setDailyVotes] = useState(() => {
-    const saved = localStorage.getItem('dailyVotes');
-    if (saved) {
-      const data = JSON.parse(saved);
-      const today = new Date().toDateString();
-      // Reset if it's a new day
-      if (data.date !== today) {
-        return { date: today, count: 0 };
-      }
-      return data;
-    }
-    return { date: new Date().toDateString(), count: 0 };
-  });
+  const [votesByIdea, setVotesByIdea] = useState({});
+  const [dailyVoteLimit, setDailyVoteLimit] = useState(3);
+  const [remainingVotes, setRemainingVotes] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   const categories = ['all', 'Social Media', 'Job Search', 'Finance', 'Content Creation', 'Productivity', 'Development', 'Marketing', 'Analytics'];
 
-  useEffect(() => {
-    localStorage.setItem('votedIdeas', JSON.stringify(votedIdeas));
-  }, [votedIdeas]);
+  const requireAuth = (feature) => {
+    toast.info(`Please log in to ${feature}.`);
+    navigate('/login', { state: { from: '/community' } });
+  };
 
-  useEffect(() => {
-    localStorage.setItem('dailyVotes', JSON.stringify(dailyVotes));
-  }, [dailyVotes]);
+  const loadIdeas = async () => {
+    try {
+      const response = await fetch(`${API_BASE}/community/ideas`);
+      const data = await response.json();
 
-  const handleVote = (ideaId) => {
-    const today = new Date().toDateString();
-    
-    // Check if it's a new day and reset
-    if (dailyVotes.date !== today) {
-      setDailyVotes({ date: today, count: 0 });
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to load community ideas.');
+      }
+
+      setIdeas(data.ideas || []);
+      setDailyVoteLimit(data.dailyVoteLimit || 3);
+    } catch (error) {
+      toast.error(error.message || 'Unable to load community ideas.');
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    if (votedIdeas.includes(ideaId)) {
-      // Unvote - doesn't affect daily limit
-      setIdeas(prevIdeas =>
-        prevIdeas.map(idea =>
-          idea.id === ideaId ? { ...idea, votes: idea.votes - 1 } : idea
-        )
-      );
-      setVotedIdeas(votedIdeas.filter(id => id !== ideaId));
-    } else {
-      // Check daily vote limit
-      if (dailyVotes.count >= 3) {
-        toast.warning('⚠️ Daily vote limit reached! You can cast 3 votes per day. Your limit will reset tomorrow.');
+  useEffect(() => {
+    loadIdeas();
+  }, []);
+
+  useEffect(() => {
+    const syncVoteState = async () => {
+      if (!isAuthenticated || !token) {
+        setVotesByIdea({});
+        setRemainingVotes(0);
         return;
       }
 
-      // Vote
-      setIdeas(prevIdeas =>
-        prevIdeas.map(idea =>
-          idea.id === ideaId ? { ...idea, votes: idea.votes + 1 } : idea
-        )
-      );
-      setVotedIdeas([...votedIdeas, ideaId]);
-      setDailyVotes(prev => ({ ...prev, count: prev.count + 1 }));
-    }
-  };
+      try {
+        const response = await fetch(`${API_BASE}/community/vote-state`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-  const handleAddIdea = (newIdea) => {
-    const idea = {
-      ...newIdea,
-      id: Date.now(),
-      votes: 0,
-      createdAt: new Date().toISOString().split('T')[0]
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || 'Unable to load vote state.');
+        }
+
+        setVotesByIdea(data.votesByIdea || {});
+        setDailyVoteLimit(data.dailyVoteLimit || 3);
+        setRemainingVotes(data.remainingVotes || 0);
+      } catch {
+        setVotesByIdea({});
+        setRemainingVotes(0);
+      }
     };
-    setIdeas([idea, ...ideas]);
-    toast.success('💡 Your idea has been posted to the community!');
+
+    syncVoteState();
+  }, [isAuthenticated, token]);
+
+  const handleVote = async (ideaId, voteType) => {
+    if (!isAuthenticated || !token) {
+      requireAuth('vote on ideas');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/community/vote`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ ideaId, voteType }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to register vote.');
+      }
+
+      setIdeas((prevIdeas) =>
+        prevIdeas.map((idea) => (idea.id === data.idea.id ? data.idea : idea))
+      );
+      setVotesByIdea(data.votesByIdea || {});
+      setDailyVoteLimit(data.dailyVoteLimit || 3);
+      setRemainingVotes(data.remainingVotes || 0);
+    } catch (error) {
+      toast.warning(error.message || 'Unable to register vote.');
+    }
   };
 
-  let filteredIdeas = ideas.filter(idea => {
-    const matchesCategory = filterCategory === 'all' || idea.category === filterCategory;
-    const matchesSearch = searchQuery === '' ||
-      idea.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      idea.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      idea.author.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  filteredIdeas = [...filteredIdeas].sort((a, b) => {
-    switch (sortBy) {
-      case 'votes':
-        return b.votes - a.votes;
-      case 'recent':
-        return new Date(b.createdAt) - new Date(a.createdAt);
-      case 'alphabetical':
-        return a.title.localeCompare(b.title);
-      default:
-        return 0;
+  const handleAddIdea = async (newIdea) => {
+    if (!isAuthenticated || !token) {
+      requireAuth('post ideas');
+      return;
     }
-  });
 
-  const leaderboard = ideas.reduce((acc, idea) => {
-    const existing = acc.find(entry => entry.author === idea.author);
-    if (existing) {
-      existing.totalVotes += idea.votes;
-      existing.ideasCount += 1;
-    } else {
-      acc.push({
-        author: idea.author,
-        totalVotes: idea.votes,
-        ideasCount: 1
+    try {
+      const response = await fetch(`${API_BASE}/community/ideas`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(newIdea),
       });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to post idea.');
+      }
+
+      setIdeas((prev) => [data.idea, ...prev]);
+      setShowAddForm(false);
+      toast.success('Your idea has been posted to the community.');
+    } catch (error) {
+      toast.error(error.message || 'Unable to post idea.');
     }
-    return acc;
-  }, []).sort((a, b) => b.totalVotes - a.totalVotes).slice(0, 5);
+  };
+
+  const filteredIdeas = useMemo(() => {
+    const items = ideas.filter((idea) => {
+      const matchesCategory = filterCategory === 'all' || idea.category === filterCategory;
+      const query = searchQuery.toLowerCase();
+      const matchesSearch =
+        searchQuery === '' ||
+        idea.title.toLowerCase().includes(query) ||
+        idea.description.toLowerCase().includes(query) ||
+        idea.author.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+
+    return [...items].sort((a, b) => {
+      switch (sortBy) {
+        case 'votes':
+          return b.votes - a.votes;
+        case 'recent':
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        case 'alphabetical':
+          return a.title.localeCompare(b.title);
+        default:
+          return 0;
+      }
+    });
+  }, [ideas, filterCategory, searchQuery, sortBy]);
+
+  const leaderboard = useMemo(
+    () =>
+      ideas
+        .reduce((acc, idea) => {
+          const existing = acc.find((entry) => entry.author === idea.author);
+          if (existing) {
+            existing.totalVotes += idea.votes;
+            existing.ideasCount += 1;
+          } else {
+            acc.push({
+              author: idea.author,
+              totalVotes: idea.votes,
+              ideasCount: 1,
+            });
+          }
+          return acc;
+        }, [])
+        .sort((a, b) => b.totalVotes - a.totalVotes)
+        .slice(0, 5),
+    [ideas]
+  );
 
   return (
     <div className="community-page">
       <div className="community-hero">
         <div className="hero-badge-community">
           <AnimatedGradientText>
-            💡 Community Innovation Hub
+            Community Innovation Hub
           </AnimatedGradientText>
         </div>
         <h1 className="community-title">Community Ideas</h1>
         <p className="community-subtitle">
           Share your AI agent ideas, vote on suggestions, and collaborate with the community.
-          Help shape the future of automation together!
+          Help shape the future of automation together.
         </p>
 
         <div className="community-stats-inline">
@@ -230,7 +239,7 @@ const Community = () => {
       </div>
 
       <div className="category-section">
-        {categories.map(cat => (
+        {categories.map((cat) => (
           <button
             key={cat}
             className={`category-pill ${filterCategory === cat ? 'active' : ''}`}
@@ -247,7 +256,9 @@ const Community = () => {
             <h2>All Ideas ({filteredIdeas.length})</h2>
             <div className="ideas-controls">
               <div className="votes-remaining">
-                🗳️ {3 - dailyVotes.count}/3 votes left today
+                {isAuthenticated
+                  ? `Votes left today: ${remainingVotes}/${dailyVoteLimit}`
+                  : 'Log in to vote and post ideas'}
               </div>
               <select
                 className="sort-select"
@@ -258,54 +269,79 @@ const Community = () => {
                 <option value="recent">Most Recent</option>
                 <option value="alphabetical">Alphabetical</option>
               </select>
-              <button className="post-idea-btn" onClick={() => setShowAddForm(true)}>
+              <button
+                className="post-idea-btn"
+                onClick={() => (isAuthenticated ? setShowAddForm(true) : requireAuth('post ideas'))}
+              >
                 + Post Idea
               </button>
             </div>
           </div>
 
           <div className="ideas-list">
-            {filteredIdeas.map(idea => (
-              <div key={idea.id} className="idea-card">
-                <div className="idea-vote">
-                  <button
-                    className={`vote-btn ${votedIdeas.includes(idea.id) ? 'voted' : ''}`}
-                    onClick={() => handleVote(idea.id)}
-                  >
-                    ▲
-                  </button>
-                  <span className="vote-count">{idea.votes}</span>
-                </div>
-                <div className="idea-content">
-                  <div className="idea-header-row">
-                    <h3 className="idea-title">{idea.title}</h3>
-                    <span className="idea-category-badge">{idea.category}</span>
-                  </div>
-                  <p className="idea-description">{idea.description}</p>
-                  <div className="idea-footer">
-                    <span className="idea-author">{idea.author}</span>
-                    <span className="idea-date">{new Date(idea.createdAt).toLocaleDateString()}</span>
-                    {idea.formUrl && (
-                      <a href={idea.formUrl} target="_blank" rel="noopener noreferrer" className="idea-form-link">
-                        📋 Fill Form
-                      </a>
-                    )}
-                  </div>
-                </div>
+            {isLoading ? (
+              <div className="no-results">
+                <p>Loading ideas...</p>
               </div>
-            ))}
+            ) : filteredIdeas.length > 0 ? (
+              filteredIdeas.map((idea) => {
+                const currentVote = votesByIdea[String(idea.id)] || null;
+
+                return (
+                  <div key={idea.id} className="idea-card">
+                    <div className="idea-vote">
+                      <div className="idea-vote-buttons">
+                        <button
+                          className={`vote-btn vote-up ${currentVote === 'up' ? 'voted' : ''}`}
+                          onClick={() => handleVote(idea.id, 'up')}
+                          title="Upvote"
+                        >
+                          ▲
+                        </button>
+                        <button
+                          className={`vote-btn vote-down ${currentVote === 'down' ? 'voted' : ''}`}
+                          onClick={() => handleVote(idea.id, 'down')}
+                          title="Downvote"
+                        >
+                          ▼
+                        </button>
+                      </div>
+                      <span className="vote-count">{idea.votes}</span>
+                    </div>
+                    <div className="idea-content">
+                      <div className="idea-header-row">
+                        <h3 className="idea-title">{idea.title}</h3>
+                        <span className="idea-category-badge">{idea.category}</span>
+                      </div>
+                      <p className="idea-description">{idea.description}</p>
+                      <div className="idea-footer">
+                        <span className="idea-author">{idea.author}</span>
+                        <span className="idea-date">{new Date(idea.createdAt).toLocaleDateString()}</span>
+                        {idea.formUrl && (
+                          <a href={idea.formUrl} target="_blank" rel="noopener noreferrer" className="idea-form-link">
+                            Fill Form
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="no-results">
+                <p>No ideas found matching your criteria.</p>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="community-sidebar">
           <div className="leaderboard-card">
-            <h3 className="leaderboard-title">🏆 Top Contributors</h3>
+            <h3 className="leaderboard-title">Top Contributors</h3>
             <div className="leaderboard-list">
               {leaderboard.map((entry, index) => (
                 <div key={entry.author} className="leaderboard-item">
-                  <span className="leaderboard-rank">
-                    {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`}
-                  </span>
+                  <span className="leaderboard-rank">#{index + 1}</span>
                   <div className="leaderboard-info">
                     <span className="leaderboard-author">{entry.author}</span>
                     <span className="leaderboard-stats">
@@ -318,14 +354,17 @@ const Community = () => {
           </div>
 
           <div className="trending-card">
-            <h3 className="trending-title">🔥 Trending Ideas</h3>
+            <h3 className="trending-title">Trending Ideas</h3>
             <div className="trending-list">
-              {ideas.sort((a, b) => b.votes - a.votes).slice(0, 3).map(idea => (
-                <div key={idea.id} className="trending-item">
-                  <span className="trending-votes">{idea.votes} ▲</span>
-                  <span className="trending-title-text">{idea.title}</span>
-                </div>
-              ))}
+              {[...ideas]
+                .sort((a, b) => b.votes - a.votes)
+                .slice(0, 3)
+                .map((idea) => (
+                  <div key={idea.id} className="trending-item">
+                    <span className="trending-votes">{idea.votes}</span>
+                    <span className="trending-title-text">{idea.title}</span>
+                  </div>
+                ))}
             </div>
           </div>
         </div>
@@ -344,7 +383,6 @@ const Community = () => {
 const IdeaForm = ({ onSubmit, onClose }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [author, setAuthor] = useState('');
   const [category, setCategory] = useState('Social Media');
   const [formUrl, setFormUrl] = useState('');
 
@@ -352,11 +390,10 @@ const IdeaForm = ({ onSubmit, onClose }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (title.trim() && description.trim() && author.trim()) {
-      onSubmit({ title, description, author, category, formUrl });
-      onClose();
+    if (title.trim() && description.trim()) {
+      onSubmit({ title, description, category, formUrl });
     } else {
-      toast.error('Please fill in all required fields (title, description, author)');
+      toast.error('Please fill in all required fields (title and description).');
     }
   };
 
@@ -364,7 +401,7 @@ const IdeaForm = ({ onSubmit, onClose }) => {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content idea-form-modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose}>×</button>
-        <h2>Post Your Idea 💡</h2>
+        <h2>Post Your Idea</h2>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Title *</label>
@@ -382,7 +419,7 @@ const IdeaForm = ({ onSubmit, onClose }) => {
           <div className="form-group">
             <label>Category *</label>
             <select value={category} onChange={(e) => setCategory(e.target.value)} required>
-              {categories.map(cat => (
+              {categories.map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
@@ -402,18 +439,6 @@ const IdeaForm = ({ onSubmit, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label>Your Name/Handle *</label>
-            <input
-              type="text"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              placeholder="@yourhandle or Your Name"
-              maxLength={50}
-              required
-            />
-          </div>
-
-          <div className="form-group">
             <label>Google Form Link (Optional)</label>
             <input
               type="url"
@@ -421,7 +446,7 @@ const IdeaForm = ({ onSubmit, onClose }) => {
               onChange={(e) => setFormUrl(e.target.value)}
               placeholder="https://forms.google.com/..."
             />
-            <small>Add a Google Form to collect more details from interested users</small>
+            <small>Add a Google Form to collect more details from interested users.</small>
           </div>
 
           <button type="submit" className="submit-btn">Post Idea</button>

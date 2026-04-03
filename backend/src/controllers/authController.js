@@ -4,13 +4,13 @@ import { getUsers, saveUsers } from '../utils/userStore.js';
 
 const createToken = (user) =>
   jwt.sign(
-    { id: user.id, name: user.name, email: user.email },
+    { id: user.id, name: user.name, email: user.email, role: user.role || 'buyer' },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 
 export const signup = async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, role } = req.body;
 
   if (!name?.trim() || !email?.trim() || !password?.trim()) {
     return res.status(400).json({ message: 'Name, email, and password are required.' });
@@ -21,6 +21,7 @@ export const signup = async (req, res) => {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+  const normalizedRole = ['buyer', 'seller'].includes(role) ? role : 'buyer';
   const users = await getUsers();
   const exists = users.some((user) => user.email === normalizedEmail);
 
@@ -33,6 +34,7 @@ export const signup = async (req, res) => {
     id: Date.now(),
     name: name.trim(),
     email: normalizedEmail,
+    role: normalizedRole,
     passwordHash,
     createdAt: new Date().toISOString(),
   };
@@ -43,7 +45,7 @@ export const signup = async (req, res) => {
   const token = createToken(user);
   return res.status(201).json({
     token,
-    user: { id: user.id, name: user.name, email: user.email },
+    user: { id: user.id, name: user.name, email: user.email, role: user.role || 'buyer' },
   });
 };
 
@@ -70,7 +72,7 @@ export const login = async (req, res) => {
   const token = createToken(user);
   return res.json({
     token,
-    user: { id: user.id, name: user.name, email: user.email },
+    user: { id: user.id, name: user.name, email: user.email, role: user.role || 'buyer' },
   });
 };
 
@@ -80,6 +82,7 @@ export const me = async (req, res) => {
       id: req.user.id,
       name: req.user.name,
       email: req.user.email,
+      role: req.user.role || 'buyer',
     },
   });
 };

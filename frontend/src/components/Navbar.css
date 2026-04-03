@@ -76,10 +76,58 @@
   gap: 0.75rem;
 }
 
-.signup-chip {
-  padding: 0.45rem 0.9rem;
+.auth-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  min-width: 76px;
+  padding: 0.58rem 1rem;
   border-radius: 999px;
-  border: 1px solid rgba(74, 144, 226, 0.5);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.login-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.signup-chip {
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.95), rgba(123, 104, 238, 0.9));
+  border-color: rgba(123, 104, 238, 0.5);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(74, 144, 226, 0.26);
+}
+
+.auth-chip::after {
+  display: none;
+}
+
+.login-chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.signup-chip:hover {
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(74, 144, 226, 0.4);
+  transform: translateY(-1px);
+}
+
+.login-chip.active {
+  color: #ffffff;
+  border-color: rgba(74, 144, 226, 0.7);
+  background: rgba(74, 144, 226, 0.2);
+}
+
+.signup-chip.active {
+  color: #ffffff;
+  border-color: rgba(123, 104, 238, 0.85);
+  box-shadow: 0 16px 32px rgba(123, 104, 238, 0.45);
 }
 
 .user-name {
@@ -147,6 +195,24 @@
   width: 100%;
 }
 
+.nav-link.auth-chip {
+  padding: 0.58rem 1rem;
+  letter-spacing: 0;
+}
+
+.nav-link.auth-chip.active {
+  font-weight: 600;
+}
+
+.nav-link.login-chip.active {
+  color: #ffffff;
+}
+
+.nav-link.signup-chip,
+.nav-link.signup-chip.active {
+  color: #ffffff;
+}
+
 @media (max-width: 968px) {
   .navbar-container {
     padding: 0 2rem;
@@ -197,6 +263,13 @@
     font-size: 13px;
     padding: 0.4rem 0.8rem;
   }
+
+  .auth-chip {
+    min-height: 36px;
+    min-width: 72px;
+    padding: 0.5rem 0.88rem;
+    font-size: 0.88rem;
+  }
   
   .logo-text {
     font-size: 1.3rem;
@@ -227,6 +300,13 @@
   .nav-link {
     font-size: 11px;
     padding: 0.3rem 0.6rem;
+  }
+
+  .auth-chip {
+    min-height: 34px;
+    min-width: 68px;
+    padding: 0.42rem 0.72rem;
+    font-size: 0.84rem;
   }
   
   .logo-text {

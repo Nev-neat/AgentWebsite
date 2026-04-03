@@ -17,6 +17,7 @@ const Auth = () => {
     email: '',
     password: '',
     confirmPassword: '',
+    role: 'buyer',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -58,6 +59,7 @@ const Auth = () => {
         name: formData.name,
         email: formData.email,
         password: formData.password,
+        role: formData.role,
       });
 
       if (!result.success) {
@@ -94,8 +96,8 @@ const Auth = () => {
         <h1>{isLoginMode ? 'Welcome Back' : 'Create Account'}</h1>
         <p>
           {isLoginMode
-            ? 'Log in to access marketplace, library, and community features.'
-            : 'Create your account to start using all platform features.'}
+            ? 'Log in to continue buying, listing, and engaging with the community.'
+            : 'Create your account and choose how you want to participate.'}
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
@@ -138,6 +140,21 @@ const Auth = () => {
               required
             />
           </div>
+
+          {!isLoginMode && (
+            <div className="auth-field">
+              <label htmlFor="role">Role</label>
+              <select
+                id="role"
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+              >
+                <option value="buyer">Buyer (can purchase)</option>
+                <option value="seller">Seller (can list agents)</option>
+              </select>
+            </div>
+          )}
 
           {!isLoginMode && (
             <div className="auth-field">

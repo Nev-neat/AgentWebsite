@@ -8,7 +8,6 @@ import AgentLibrary from './pages/AgentLibrary';
 import Community from './pages/Community';
 import About from './pages/About';
 import Auth from './pages/Auth';
-import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
 function App() {
@@ -17,30 +16,9 @@ function App() {
       <Routes>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Landing />} />
-          <Route
-            path="marketplace"
-            element={
-              <ProtectedRoute>
-                <Marketplace />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="library"
-            element={
-              <ProtectedRoute>
-                <AgentLibrary />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="community"
-            element={
-              <ProtectedRoute>
-                <Community />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="marketplace" element={<Marketplace />} />
+          <Route path="library" element={<AgentLibrary />} />
+          <Route path="community" element={<Community />} />
           <Route path="about" element={<About />} />
           <Route path="hire" element={<About />} />
           <Route path="login" element={<Auth />} />
