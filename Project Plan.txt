@@ -1,0 +1,423 @@
+# **🚀 Agentic AI Platform - Complete Project Description**
+
+---
+
+## **📋 Project Overview**
+
+**Project Name:** Agentic AI Platform  
+**Type:** College Minor Project - Web Application  
+**Purpose:** A marketplace and community platform for AI agents where users can buy/sell agents, share free agents, and collaborate on ideas.
+
+**Tech Stack:**
+- **Frontend:** React.js with Mantine UI, shadcn/ui, Magic UI
+- **Backend:** Node.js + Express.js
+- **Database:** PostgreSQL or MongoDB
+- **Media Storage:** Imgur (images/QR codes), YouTube (videos)
+- **Hosting:** Vercel (frontend), Render/Railway (backend)
+
+**Key Feature:** No login/authentication required - fully accessible platform
+
+***
+
+## **🏠 Page 1: LANDING PAGE (Temporary - To Be Designed Later)**
+
+**Current Status:** Simple placeholder page
+
+**Planned Features:**
+- Hero section with platform value proposition
+- Top 3 Agents of the Month showcase
+- Featured agents carousel from marketplace and library
+- Stats counter (total agents, downloads, community ideas)
+- Quick start CTAs
+- Navigation to other pages
+
+***
+
+## **🛒 Page 2: MARKETPLACE PAGE**
+
+**Purpose:** Buy and sell AI agents using cryptocurrency (SOL) payments
+
+### **Main Features:**
+
+**1. Agent Listings Grid**
+- Display all agents for sale with card view
+- Each card shows:
+  - Agent workflow screenshot (Imgur URL)
+  - Agent name
+  - Brief description (1-2 lines)
+  - Price in USD/SOL
+  - Category tags
+  - "Buy Now" button (for unsold items)
+  - "SOLD" badge (for sold items)
+- Sold listings are grayed out with no buy option but remain visible
+- Hover effects for better UX
+
+**2. "Sell Your Agent" Button**
+Opens a form modal with fields:
+- Seller name (text input)
+- Seller email (required for contact)
+- Agent name (required)
+- Description (detailed)
+- Imgur URLs (paste links for agent screenshots - multiple)
+- Price in USD
+- SOL wallet address (for receiving payment)
+- Payment QR code (Imgur URL - for buyers to scan)
+- YouTube demo video URL (paste link)
+- YouTube tutorial video URL (paste link)
+- n8n workflow URL (optional)
+- Category/tags
+- Submit button
+
+**3. Buy Flow (Payment Modal)**
+When user clicks "Buy Now":
+- Modal opens showing:
+  - Seller's payment QR code (displayed from Imgur)
+  - Price in USD/SOL
+  - Transaction ID input field (buyer enters after payment)
+  - Buyer email input field
+  - Submit button
+- After submission:
+  - Listing status changes to "SOLD" in database
+  - Price is hidden, "SOLD" badge appears
+  - Buy button is removed
+  - Listing remains visible for transparency
+
+**4. Expanded Detail View**
+Click on any listing card to see:
+- Full description
+- Multiple screenshots (all Imgur images)
+- Embedded YouTube demo video
+- Embedded YouTube tutorial/installation video
+- Complete installation instructions
+- n8n workflow details (if provided)
+- Share buttons (Twitter, LinkedIn, WhatsApp)
+- For unsold: Price + Buy button
+- For sold: "SOLD OUT" badge
+
+**5. Search & Filter**
+- Search bar (search by name/description)
+- Category filters
+- Price range filter
+- Status filter (show all/unsold only/sold only)
+- Sort by: Newest, Price (low to high), Price (high to low)
+
+**6. Share Buttons**
+Every listing has social share buttons:
+- Twitter
+- LinkedIn
+- WhatsApp
+
+***
+
+## **📚 Page 3: AGENT LIBRARY PAGE (Free Agents)**
+
+**Purpose:** Share and download free AI agents (n8n workflows, JSON files)
+
+### **Main Features:**
+
+**1. Free Agent Cards Grid**
+- Display all free agents available for download
+- Each card shows:
+  - Agent preview image (Imgur URL)
+  - Agent name
+  - Brief description
+  - Creator name (text, not a profile)
+  - Category tags
+  - Download count
+  - "Free" badge
+  - Share buttons
+
+**2. "Share Your Agent" Button**
+Opens upload form with fields:
+- Creator name (text, required)
+- Creator email (required for contact)
+- Agent name (required)
+- Detailed description
+- Category/tags
+- Agent screenshots (Imgur URLs - paste links, multiple)
+- JSON workflow file upload (user uploads .json file)
+  - File is stored in database as JSON object OR
+  - GitHub Gist URL (paste link to Gist)
+- YouTube tutorial/installation video URL (required/recommended)
+- Step-by-step installation instructions (text area)
+- Prerequisites (required tools, API keys, etc.)
+- Use cases/examples
+- Submit button
+
+**3. Expanded Agent Detail View**
+Click on agent card to see:
+- Full description
+- Embedded YouTube tutorial video (prominent placement)
+- Multiple workflow screenshots (Imgur)
+- Complete step-by-step installation guide
+- Prerequisites list
+- Use cases and examples
+- "Download Agent Files" button (downloads JSON workflow)
+  - Creates downloadable .json file
+  - Download counter increments automatically
+- Individual file download options (if multiple files)
+- Creator contact information
+- Share buttons
+- Related/similar agents suggestions
+
+**4. Download Flow**
+- Click "Download" button
+- Optional: Quick survey (What will you use this for?)
+- Automatic download of JSON file(s)
+- Download count increments in database
+- Success notification with quick start tips
+
+**5. Search, Filter & Sort**
+- Search by agent name/description
+- Category filters (Productivity, Marketing, Data Processing, etc.)
+- Sort by: Popular (most downloads), Recent, Highest rated
+- Filter by: Complexity level, Required tools
+
+***
+
+## **👥 Page 4: COMMUNITY PAGE**
+
+**Purpose:** Share ideas, vote on proposals, and collaborate with community
+
+### **Two Main Sections:**
+
+---
+
+### **Section A: LEADERBOARD (Right Sidebar/Top Section)**
+
+**Displays:**
+
+**1. Top Idea Contributors**
+- Rank 1-10 users by creator name
+- Shows:
+  - Creator name (text from submissions)
+  - Total ideas posted
+  - Total upvotes received across all ideas
+- 🥇 Gold, 🥈 Silver, 🥉 Bronze badges for top 3
+
+**2. Most Upvoted Ideas (All-Time)**
+- Top 5 ideas with highest net votes
+- Each shows:
+  - Idea title (clickable to view)
+  - Net vote score
+  - Creator name
+
+**3. This Month's Rising Stars**
+- Ideas with most traction this month
+- New contributors with high engagement
+- Trending topics
+
+***
+
+### **Section B: IDEAS FEED (Main Section)**
+
+**1. "Post New Idea" Button**
+Opens form modal with fields:
+- Creator name (text, required)
+- Creator email (optional - for collaboration notifications)
+- Idea title (required)
+- Detailed description (required)
+- Category/tags
+- Google Form URL (optional - for collaboration signups)
+- Submit button
+
+**2. Idea Cards Display**
+Each idea card shows:
+- Idea title (bold, prominent)
+- Description (truncated with "Read more" button)
+- **Upvote button** with current count
+- **Downvote button** with current count
+- Net score display (upvotes - downvotes)
+- "Collaborate" button (if Google Form URL provided)
+- Share buttons (Twitter, LinkedIn, WhatsApp)
+- Timestamp (when posted)
+- Creator name (text)
+- Category badges
+
+**3. Voting System (Cookie-Based)**
+
+**How it works:**
+1. User clicks upvote or downvote button
+2. Frontend checks browser cookie: `vote_idea_{id}`
+3. **If cookie exists (less than 24 hours old):**
+   - Show popup notification: "You've already voted on this idea. Try again after 24 hours."
+   - Button is disabled/highlighted to show already voted
+   - Optional: Display countdown timer (e.g., "You can vote again in 18 hours")
+4. **If no cookie exists or cookie expired:**
+   - Vote is registered
+   - Cookie is set: `vote_idea_123 = {timestamp}_upvote` (expires in 24 hours)
+   - API call to backend increments/decrements vote count in database
+   - Visual feedback (button color change, animation)
+   - Vote count updates on screen
+
+**Cookie Details:**
+- Format: `vote_idea_{idea_id} = {timestamp}_{vote_type}`
+- Expires: 24 hours from vote time
+- Stored locally in browser
+- No database tracking of individual votes (only total counts)
+
+**UI Feedback:**
+- ✅ Success: "Vote recorded!" (green notification)
+- ❌ Error: "You've already voted. Try again after 24 hours." (red popup)
+- Voted button shows different styling (filled vs outline)
+
+**Vote Changes:**
+- Users can change their vote (upvote to downvote or vice versa)
+- But only once per 24-hour period
+- Cookie tracks the last vote action
+
+**4. Collaboration Flow**
+- Click "Collaborate" button
+- Opens submitter's Google Form in new tab
+- Form collects: Name, Email, Skills, Availability, Interest level
+- Submitter receives responses via Google Forms
+- Optional: Click counter shows number of people who clicked collaborate
+
+**5. Sorting & Filtering**
+- **Sort by:**
+  - Top (highest net votes)
+  - New (most recent)
+  - Hot (trending - high votes + recent)
+  - Controversial (similar upvotes and downvotes)
+- **Filter by:**
+  - Category/tags
+  - Date range (today, this week, this month, all time)
+  - Has collaboration opportunity (only ideas with Google Form)
+- **Search:** Search by title/description
+
+**6. Expanded Idea View**
+Click "Read more" to see:
+- Full description (no truncation)
+- All comments/discussion (future feature)
+- Collaboration details
+- Share options
+
+***
+
+## **🗄️ DATABASE STRUCTURE**
+
+### **Table 1: marketplace_listings**
+```javascript
+{
+  id: Primary Key,
+  seller_name: String,
+  seller_email: String,
+  agent_name: String,
+  description: Text,
+  images: Array/JSON, // ['https://i.imgur.com/pic1.png', 'pic2.png']
+  price_usd: Decimal,
+  sol_wallet_address: String,
+  qr_code_url: String, // Imgur URL
+  youtube_demo_url: String,
+  youtube_tutorial_url: String,
+  workflow_url: String,
+  tags: Array/JSON, // ['automation', 'email']
+  status: String, // 'unsold' or 'sold'
+  created_at: Timestamp,
+  sold_at: Timestamp (nullable)
+}
+```
+
+### **Table 2: free_agents**
+```javascript
+{
+  id: Primary Key,
+  creator_name: String,
+  creator_email: String,
+  agent_name: String,
+  description: Text,
+  images: Array/JSON, // Imgur URLs
+  json_content: JSON, // Full n8n workflow JSON stored in DB
+  // OR json_file_url: String, // GitHub Gist URL
+  youtube_tutorial_url: String,
+  installation_guide: Text,
+  prerequisites: Text,
+  use_cases: Text,
+  tags: Array/JSON,
+  download_count: Integer (default: 0),
+  created_at: Timestamp
+}
+```
+
+### **Table 3: community_ideas**
+```javascript
+{
+  id: Primary Key,
+  creator_name: String,
+  creator_email: String (nullable),
+  title: String,
+  description: Text,
+  google_form_url: String (nullable),
+  upvote_count: Integer (default: 0),
+  downvote_count: Integer (default: 0),
+  tags: Array/JSON,
+  created_at: Timestamp
+}
+```
+
+### **Table 4: transactions (Optional)**
+```javascript
+{
+  id: Primary Key,
+  listing_id: Foreign Key → marketplace_listings,
+  buyer_email: String,
+  transaction_id: String, // Crypto transaction ID
+  purchased_at: Timestamp
+}
+```
+
+**Note:** No votes table - individual vote tracking happens via cookies only!
+
+***
+
+## **🔌 API ENDPOINTS**
+
+### **Marketplace APIs:**
+- `POST /api/marketplace/create` - Create new listing
+- `GET /api/marketplace` - Get all listings (filter by status, tags, price)
+- `GET /api/marketplace/:id` - Get single listing details
+- `POST /api/marketplace/:id/purchase` - Mark listing as sold (store transaction)
+
+### **Free Agents APIs:**
+- `POST /api/agents/create` - Upload new free agent
+- `GET /api/agents` - Get all agents (filter by category, sort by downloads)
+- `GET /api/agents/:id` - Get single agent details
+- `POST /api/agents/:id/download` - Increment download count
+
+### **Community APIs:**
+- `POST /api/ideas/create` - Post new idea
+- `GET /api/ideas` - Get all ideas (with sorting, filtering)
+- `GET /api/ideas/:id` - Get single idea details
+- `POST /api/ideas/:id/vote` - Increment upvote or downvote count
+
+***
+
+## **✨ KEY FEATURES SUMMARY**
+
+✅ **No Login Required** - Fully accessible, frictionless experience  
+✅ **Dynamic Content** - All data stored in database, users can add content anytime  
+✅ **Marketplace** - Buy/sell agents with crypto QR code payments  
+✅ **Free Agent Library** - Download n8n workflows and JSON files  
+✅ **Community Voting** - Cookie-based (1 vote per idea per 24 hours)  
+✅ **Collaboration** - Google Forms integration for project collaboration  
+✅ **Leaderboard** - Top contributors and most upvoted ideas  
+✅ **Top 3 Agents of the Month** - Featured showcase  
+✅ **Share Buttons** - Twitter, LinkedIn, WhatsApp on all content  
+✅ **Embedded Videos** - YouTube tutorials and demos  
+✅ **Imgur for Images** - Free, permanent image hosting  
+✅ **Modern UI** - Mantine UI, shadcn, Magic UI components  
+✅ **Responsive Design** - Works on desktop, tablet, mobile  
+✅ **Real-time Updates** - New submissions appear immediately  
+
+***
+
+## **💰 TOTAL COST: ₹0**
+
+- Imgur: Free
+- YouTube: Free
+- Vercel (frontend hosting): Free
+- Render/Railway (backend): Free tier
+- MongoDB Atlas / PostgreSQL: Free tier
+
+***
+
